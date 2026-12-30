@@ -202,22 +202,20 @@ public class IotaParser {
             public JsonElement toJson(Iota iota, ServerLevel world) {
                 EntityIota entityIota = (EntityIota)iota;
                 UUID uuid = entityIota.getEntityId();
-                Component temp = entityIota.getEntityName();
-                temp = temp == null ? Component.empty() : temp;
-                String name = temp.toString();
+                String name = entityIota.getRawName();
+                name = name == null ? "" : name;
                 JsonObject obj = new JsonObject();
                 obj.addProperty("uuid", uuid.toString());
                 obj.addProperty("name", name);
-                return null;
+                return obj;
             }
 
             @Override
             public EntityIota fromJson(JsonObject obj, ServerLevel world) {
-                if (/*isString(obj, "name") &&*/ isString(obj, "uuid")) {
+                if (!isString(obj, "uuid")) {
                     return null;
                 }
 
-                //String name = obj.get("name").getAsString();
                 UUID uuid = UUID.fromString(obj.get("uuid").getAsString());
                 Entity entity = world.getEntity(uuid);
 
@@ -431,7 +429,7 @@ public class IotaParser {
                 Anyone<Vec3, GateIota.EntityAnchor, GateIota.DriftingAnchor> target = iota.getTarget();
 
                 if (target.isC()) {
-                    obj.addProperty("gateType", "drifting");
+                    obj.addProperty("type", "drifting");
                     return obj;
                 }
                 Vec3 pos = gateData.tVec();
