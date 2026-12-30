@@ -2,6 +2,7 @@ package caelum.hexparty.api;
 
 import at.petrak.hexcasting.api.casting.iota.Iota;
 import at.petrak.hexcasting.api.casting.iota.ListIota;
+import at.petrak.hexcasting.api.casting.iota.NullIota;
 import at.petrak.hexcasting.api.casting.mishaps.Mishap;
 import at.petrak.hexcasting.api.casting.mishaps.MishapInvalidIota;
 import at.petrak.hexcasting.api.casting.mishaps.MishapNotEnoughArgs;
@@ -16,11 +17,14 @@ import java.net.http.HttpResponse;
 import java.util.*;
 
 public class OperatorUtils {
-    public static String[] getStringList(List<? extends Iota> args, int idx, int argc) throws Mishap {
+    public static String[] getStringListOrNull(List<? extends Iota> args, int idx, int argc) throws Mishap {
         if (args.size() < argc) {
             throw new MishapNotEnoughArgs(argc, args.size());
         }
         Iota arg = args.get(idx);
+        if (arg instanceof NullIota nullIota) {
+            return new String[0];
+        }
         if (!(arg instanceof ListIota listIota)) {
             throw MishapInvalidIota.of(arg, idx, "string_list");
         }
